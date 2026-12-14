@@ -129,8 +129,8 @@ app.get("/api/admin/kamal-applications.csv",auth,admin,async(req,res)=>{
   try{
     await db();const rows=await KamalApplication.find({}).sort({createdAt:-1}).lean();
     const columns=["reference","createdAt","applicantName","phone","age","district","tehsil","village","voterStatus","familyApplicant","incomeTax","governmentServiceFamily","applicantContractualGovt","electedRepresentative","aadhaarSeededBank","businessPlan","trainingInterest","status"];
-    const cell=v=>'"'+String(v??"").replace(/"/g,'""').replace(/[\\r\\n]+/g," ")+'"';
-    const csv="\\uFEFF"+[columns.join(","),...rows.map(row=>columns.map(k=>cell(row[k])).join(","))].join("\\r\\n");
+    const cell=v=>{let value=String(v??"").replace(/"/g,'""').replace(/[\\r\\n]+/g," ");if(/^[=+@\\-\\t]/.test(value))value="'"+value;return '"' + value + '"';};
+    const csv="\uFEFF"+[columns.join(","),...rows.map(row=>columns.map(k=>cell(row[k])).join(","))].join("\r\n");
     res.setHeader("Content-Type","text/csv; charset=utf-8");res.setHeader("Content-Disposition",'attachment; filename="ddcs-cm-kamal-applications.csv"');return res.send(csv);
   }catch(e){console.error("CM KAMAL CSV export failed:",e.message);return res.status(500).json({message:"उम्मीदवार सूची डाउनलोड नहीं हो पाई।"});}
 });
