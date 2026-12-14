@@ -266,3 +266,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .kamalPosterCta:hover{transform:translateY(-2px)}
 @media(max-width:680px){.kamalPosterHero{width:calc(100% - 20px);margin:16px auto 22px;border-radius:14px}.kamalPosterImage{aspect-ratio:4/3;object-fit:cover;object-position:center}.kamalPosterCta{right:10px;bottom:10px;left:10px;justify-content:center;padding:10px 14px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.kamalPosterCta{transition:none}}
+
+
+/* Unified Services navigation dropdown */
+.servicesNav{position:relative;display:flex;align-items:center}
+.servicesNavButton{display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;color:#526070;font:inherit;font-size:14px;font-weight:700;padding:9px 2px;cursor:pointer}
+.servicesNavButton:hover,.servicesNav.expanded .servicesNavButton{color:#0875b9}
+.servicesNavButton span{font-size:17px;line-height:1;transition:transform .18s ease}
+.servicesNav.expanded .servicesNavButton span{transform:rotate(180deg)}
+.servicesDropdown{position:absolute;z-index:20;top:calc(100% + 12px);left:-12px;min-width:190px;display:grid;gap:4px;padding:8px;border:1px solid #dce7f4;border-radius:13px;background:#fff;box-shadow:0 14px 35px rgba(8,38,82,.16)}
+.servicesDropdown button{width:100%;padding:11px 12px;text-align:left;border:0;border-radius:8px;background:transparent;color:#17345e;font:inherit;font-size:14px;cursor:pointer}
+.servicesDropdown button:hover{background:#edf6ff;color:#0875b9}
+@media(max-width:680px){.servicesNav{width:100%;display:block}.servicesNavButton{padding:9px 10px;border-radius:8px;background:#f7f8fb}.servicesDropdown{position:static;margin:5px 0 4px 10px;box-shadow:none;min-width:0;width:calc(100% - 10px);background:#f9fbff}.servicesDropdown button{padding:10px 12px}}
