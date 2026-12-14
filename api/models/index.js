@@ -16,8 +16,11 @@ const EmailOtp=mongoose.models.EmailOtp||mongoose.model("EmailOtp",new mongoose.
   requestsInWindow:{type:Number,default:1,min:0},
   attempts:{type:Number,default:0,min:0}
 },{timestamps:true}));
+const KamalApplication=mongoose.models.KamalApplication||mongoose.model("KamalApplication",new mongoose.Schema({
+  reference:{type:String,required:true,unique:true,index:true},applicantName:{type:String,required:true,trim:true,maxlength:100},phone:{type:String,required:true,trim:true,maxlength:10},age:{type:Number,required:true,min:18,max:60},district:{type:String,required:true,trim:true,maxlength:80},tehsil:{type:String,required:true,trim:true,maxlength:80},village:{type:String,required:true,trim:true,maxlength:100},voterStatus:{type:String,enum:["registered","form6","not_registered"],required:true},familyApplicant:{type:String,enum:["no","yes","unsure"],required:true},incomeTax:{type:String,enum:["no","yes","unsure"],required:true},governmentServiceFamily:{type:String,enum:["no","yes","unsure"],required:true},applicantContractualGovt:{type:String,enum:["no","yes","unsure"],required:true},electedRepresentative:{type:String,enum:["no","yes","unsure"],required:true},aadhaarSeededBank:{type:String,enum:["yes","no","unknown"],required:true},businessPlan:{type:String,required:true,trim:true,maxlength:800},trainingInterest:{type:String,enum:["yes","no","discuss"],required:true},status:{type:String,enum:["new","contacted","closed"],default:"new"}
+},{timestamps:true}));
 const SiteMetric=mongoose.models.SiteMetric||mongoose.model("SiteMetric",new mongoose.Schema({
   key:{type:String,unique:true,required:true},
   totalVisits:{type:Number,default:0,min:0}
 },{timestamps:true}));
-module.exports = { Product, User, Order, Coupon, Inquiry, EmailOtp, SiteMetric };
+module.exports = { Product, User, Order, Coupon, Inquiry, EmailOtp, SiteMetric, KamalApplication };
