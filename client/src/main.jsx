@@ -52,6 +52,13 @@ function App() {
   const [siteStats, setSiteStats] = useState({ totalVisits: 0, totalReviews: 0, averageRating: 0, products: 0 });
   const [menu, setMenu] = useState(false);
   const [showKamal, setShowKamal] = useState(false);
+
+  useEffect(() => {
+    if (window.location.hash === "#kamal-yojana") {
+      setShowKamal(true);
+      window.setTimeout(() => document.getElementById("kamal-yojana")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    }
+  }, []);
   const [checkout, setCheckout] = useState(false);
   const [message, setMessage] = useState("");
   const [productsError, setProductsError] = useState(false);
