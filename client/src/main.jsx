@@ -373,6 +373,22 @@ function App() {
       </div>
       <div className="sliderControls"><span className="sliderLabel"><i></i> DIGITAL SERVICES • COMPUTER SOLUTIONS</span><div className="sliderDots"><button className="active" aria-label="Slide 1" onClick={() => document.querySelector(".brandSlider")?.classList.remove("showHindi")}></button><button aria-label="Slide 2" onClick={() => document.querySelector(".brandSlider")?.classList.add("showHindi")}></button></div></div>
     </section>
+    <section className="kamalPromoHero" aria-label="मुख्यमंत्री कमल योजना">
+      <div className="kamalPromoCopy">
+        <span className="kamalPromoKicker">DDCS · योजना सहायता एवं जानकारी</span>
+        <h2>मुख्यमंत्री <em>कमल योजना</em></h2>
+        <h3>मुख्यमंत्री कर्मशील आत्मनिर्भर महिला लाभ योजना</h3>
+        <p>महिलाओं के स्वरोजगार, कौशल प्रशिक्षण और आत्मनिर्भरता की ओर एक मजबूत कदम।</p>
+        <div className="kamalPromoBenefits"><span>₹20,000 तक अनुदान*</span><span>स्वरोजगार प्रशिक्षण</span><span>वैकल्पिक ऋण सहायता</span></div>
+        <button type="button" onClick={() => { setShowKamal(true); window.setTimeout(() => document.getElementById("kamal-yojana")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120); }}>योजना की पूरी जानकारी देखें <span aria-hidden="true">→</span></button>
+        <small>*पात्रता, सत्यापन एवं सरकारी स्वीकृति के अधीन। आवेदन केवल आधिकारिक पोर्टल पर करें।</small>
+      </div>
+      <div className="kamalPromoArt" aria-hidden="true">
+        <div className="kamalPromoLotus">✿</div><div className="kamalPromoMap">उत्तर प्रदेश</div>
+        <div className="kamalPromoWomen"><span>👩🏻‍🍳</span><span>👩🏽‍💻</span><span>👩🏾‍🌾</span></div>
+        <div className="kamalPromoRibbon">महिला सशक्तिकरण · समृद्ध उत्तर प्रदेश</div>
+      </div>
+    </section>
     <section className="hero" id="home">
       <div><p className="eyebrow">DEEPAK DIGITAL COMPUTER STUDIO</p><h1>Tech that works as hard as you do.</h1><p>Computers, accessories and smart tech — curated for work, gaming and everyday productivity.</p><button onClick={() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })}>Shop now →</button></div>
       <div className="heroCard"><ShieldCheck size={42} /><h3>Trusted checkout</h3><p>Secure payments, order tracking and automated confirmations.</p></div>
