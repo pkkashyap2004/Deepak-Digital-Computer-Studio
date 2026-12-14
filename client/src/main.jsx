@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { ShoppingCart, Search, Menu, X, ShieldCheck, Truck, CreditCard, MessageCircle, Eye, Star, ArrowLeft, FileText, Users } from "lucide-react";
 import "./styles.css";
+import KamalYojanaPage from "./KamalYojana.jsx";
 
 const API = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
 const money = n => "₹" + Number(n || 0).toLocaleString("en-IN");
@@ -50,6 +51,7 @@ function App() {
   const [sortBy, setSortBy] = useState("featured");
   const [siteStats, setSiteStats] = useState({ totalVisits: 0, totalReviews: 0, averageRating: 0, products: 0 });
   const [menu, setMenu] = useState(false);
+  const [showKamal, setShowKamal] = useState(false);
   const [checkout, setCheckout] = useState(false);
   const [message, setMessage] = useState("");
   const [productsError, setProductsError] = useState(false);
@@ -270,6 +272,7 @@ function App() {
     { id: "ddcs-gallery", title: "Gallery & Offers", keywords: "gallery images photos offers promotion deals posters" },
     { id: "ddcs-reviews", title: "Reviews & Ratings", keywords: "reviews review ratings stars feedback customer trust rating" },
     { id: "ddcs-contact", title: "Contact & Enquiry", keywords: "contact enquiry form phone whatsapp support request" },
+    { id: "kamal-yojana", title: "कमल योजना", keywords: "kamal yojana cm kamal women mahila scheme application" },
     { id: "ddcs-cta", title: "Get Started", keywords: "get started call now contact us apply request start today" },
     { id: "support", title: "Footer & Support", keywords: "footer address phone email support links" }
   ];
@@ -333,7 +336,7 @@ function App() {
       <nav>
         <a className="brandMark" href="#home" aria-label="Deepak Digital Computer Studio home"><span className="brandIcon"><span className="pixelGrid"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>D</b><em></em></span><span className="brandWords"><strong><span>Deepak</span> <i>Digital</i></strong><small>Computer Studio</small></span></a>
         <button className="icon" onClick={() => setMenu(!menu)} aria-label="Toggle menu">{menu ? <X /> : <Menu />}</button>
-        <div className={"links " + (menu ? "open" : "")}><a href="#home" onClick={() => { setShowCatalog(false); setSelectedProduct(null); setMenu(false); }}>Home</a><a href="#products" onClick={e => { e.preventDefault(); setShowCatalog(true); setSelectedProduct(null); setMenu(false); setQ(""); setCategoryFilter("all"); setSortBy("featured"); setSearchOpen(false); window.setTimeout(() => document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }}>Products</a><a href="#ddcs-about" onClick={() => setMenu(false)}>About</a><a href="#ddcs-gallery" onClick={() => setMenu(false)}>Gallery</a><a href="#support" onClick={() => setMenu(false)}>Support</a></div>
+        <div className={"links " + (menu ? "open" : "")}><a href="#home" onClick={() => { setShowCatalog(false); setShowKamal(false); setSelectedProduct(null); setMenu(false); }}>Home</a><a href="#products" onClick={e => { e.preventDefault(); setShowKamal(false); setShowCatalog(true); setSelectedProduct(null); setMenu(false); setQ(""); setCategoryFilter("all"); setSortBy("featured"); setSearchOpen(false); window.setTimeout(() => document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }}>Products</a><a href="#kamal-yojana" onClick={e => { e.preventDefault(); setShowKamal(true); setShowCatalog(false); setSelectedProduct(null); setMenu(false); window.setTimeout(() => document.getElementById("kamal-yojana")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }}>कमल योजना</a><a href="#ddcs-about" onClick={() => {setShowKamal(false);setMenu(false);}}>About</a><a href="#ddcs-gallery" onClick={() => {setShowKamal(false);setMenu(false);}}>Gallery</a><a href="#support" onClick={() => {setShowKamal(false);setMenu(false);}}>Support</a></div>
         <div className="search searchShell">
           <Search size={18} />
           <form className="searchForm" onSubmit={e => { e.preventDefault(); runSearch(); }}>
@@ -389,7 +392,7 @@ function App() {
         <div><strong>{Number(siteStats.totalReviews||0) ? Number(siteStats.averageRating||0).toFixed(1)+" / 5" : "Not rated"}</strong><span>Average rating</span></div>
       </div>
     </section>
-    {selectedProduct ? <main className="serviceDetail" id="service-detail">
+    {showKamal ? <KamalYojanaPage isAdmin={account?.role === "admin"} adminToken={accountToken} onMessage={setMessage} /> : selectedProduct ? <main className="serviceDetail" id="service-detail">
       <button className="backToProducts" onClick={()=>{setSelectedProduct(null);window.history.replaceState(null,"",window.location.pathname);}}><ArrowLeft size={18}/> Back to services</button>
       <div className="detailLayout">
         <div className="detailImageWrap"><img className="detailImage" src={selectedProduct.image||""} alt={selectedProduct.name} onError={e=>{e.currentTarget.style.visibility="hidden";}}/><span className="detailCategory">{selectedProduct.category||"Digital Service"}</span></div>
