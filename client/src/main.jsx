@@ -286,7 +286,8 @@ function App() {
     if (section && section.id !== "products" && !productMatch) {
       setShowCatalog(false);
       setSelectedProduct(null);
-      window.setTimeout(() => document.getElementById(section.id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      if (section.id === "kamal-yojana") setShowKamal(true);
+      window.setTimeout(() => document.getElementById(section.id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
       return;
     }
     setShowCatalog(true);
