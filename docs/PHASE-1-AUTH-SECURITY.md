@@ -4,13 +4,14 @@
 
 - `POST /api/auth/whatsapp/request` — accepts `{ phone, name? }`; normalizes Indian numbers, enforces 60-second resend cooldown and 5 requests per hour, stores an HMAC-SHA256 OTP hash, and requests a Meta authentication-template send.
 - `POST /api/auth/whatsapp/verify` — accepts `{ phone, code }`; expires after five minutes, permits at most five attempts, consumes the code on success, and returns the existing DDCS JWT response shape.
-- New phone-only users receive an internal `@accounts.ddcs.invalid` email alias because the existing User schema requires a unique email. This is not a customer email address. Do not send mail to it. Email account linking must be performed only from an authenticated session in a later account-linking flow.
+- New phone-only users receive an internal `@accounts.ddcs.invalid` email alias because the existing User schema requires a unique email. This is not a customer email address. Do not send mail to it.
+- `POST /api/auth/whatsapp/link/request` and `POST /api/auth/whatsapp/link/verify` let an already authenticated customer link a WhatsApp number to their existing account. The number must be verified and cannot be linked to a different account.
 
 ## WhatsApp webhook
 
 - `GET /api/webhooks/whatsapp` performs Meta's `hub.challenge` verification using `WHATSAPP_WEBHOOK_VERIFY_TOKEN`.
 - `POST /api/webhooks/whatsapp` validates `X-Hub-Signature-256` against the exact raw request body and `META_APP_SECRET`, then stores message status events idempotently by event key.
-- The endpoint records status callbacks; it does not treat API acceptance as proof of delivery.
+- The endpoint records status callbacks and updates the matching OTP record when its message ID is known; it does not treat API acceptance as proof of delivery.
 
 ## Required environment
 
