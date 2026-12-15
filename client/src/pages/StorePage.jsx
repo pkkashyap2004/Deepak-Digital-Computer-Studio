@@ -285,7 +285,7 @@ function App() {
       if(!response.ok)throw new Error(data.message||"Could not submit enquiry.");
       setSelectedProduct(current=>current?{...current,inquiries:data.inquiries}:current);
       setInquiryForm({name:"",phone:"",note:"",whatsappOptIn:false});
-      setMessage(data.message||"Enquiry received.");
+      setMessage((data.message||"Enquiry received.")+(data.whatsapp?.sent?" WhatsApp confirmation accepted for delivery.":inquiryForm.whatsappOptIn?" WhatsApp message could not be sent yet.":""));
     } catch(error){setMessage(error.message||"Could not submit enquiry.");}
     finally{setInquiryBusy(false);}
   }
@@ -298,7 +298,7 @@ function App() {
       const data=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(data.message||"Could not send your message.");
       setContactForm({name:"",phone:"",email:"",service:"",message:"",whatsappOptIn:false});
-      setMessage(data.message||"Thank you! Your enquiry has been received.");
+      setMessage((data.message||"Thank you! Your enquiry has been received.")+(data.whatsapp?.sent?" WhatsApp confirmation accepted for delivery.":contactForm.whatsappOptIn?" WhatsApp message could not be sent yet.":""));
     } catch(error) { setMessage(error.message||"Could not send your message. Please call us."); }
     finally { setContactBusy(false); }
   }
