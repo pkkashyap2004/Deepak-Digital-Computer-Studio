@@ -59,6 +59,7 @@ function registerWhatsAppAuthController(router) {
       try {
         const sent = await sendAuthenticationOtp({ to: phone, code });
         if (!sent.sent) throw new Error(sent.reason || "WhatsApp OTP could not be sent.");
+        await WhatsAppOtp.updateOne({ phone, codeHash }, { $set: { messageId: sent.messageId || null } });
         return res.json({ success: true, message: "If this number can receive DDCS verification messages, a code has been sent.", expiresInSeconds: OTP_TTL_MS / 1000, retryAfterSeconds: RESEND_MS / 1000 });
       } catch (sendError) {
         await WhatsAppOtp.deleteOne({ phone, codeHash }).catch(() => {});
@@ -132,6 +133,7 @@ function registerWhatsAppAuthController(router) {
       } }, { upsert: true, new: true, setDefaultsOnInsert: true });
       const sent = await sendAuthenticationOtp({ to: phone, code });
       if (!sent.sent) throw new Error(sent.reason || "WhatsApp send was not accepted.");
+      await WhatsAppOtp.updateOne({ phone, codeHash }, { $set: { messageId: sent.messageId || null } });
       return res.json({ success: true, message: "A verification code was sent to your WhatsApp number.", expiresInSeconds: OTP_TTL_MS / 1000 });
     } catch (error) {
       console.error("WhatsApp link OTP request failed:", error.code || error.name);
