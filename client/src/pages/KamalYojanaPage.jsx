@@ -30,7 +30,7 @@ function KamalYojanaPage({ adminToken = "", isAdmin = false, onMessage = () => {
     try {
       const data = await submitKamalApplication(form);
       setApplicationId(data.reference || "");
-      setStatus("आपकी प्रारम्भिक जानकारी DDCS में सुरक्षित दर्ज हो गई है। यह सरकारी आवेदन या पात्रता स्वीकृति नहीं है।");
+      setStatus("आपकी प्रारम्भिक जानकारी DDCS में सुरक्षित दर्ज हो गई है। यह सरकारी आवेदन या पात्रता स्वीकृति नहीं है।" + (data.whatsapp?.sent ? " WhatsApp पुष्टि संदेश भेजने के लिए स्वीकार हो गया है।" : form.whatsappOptIn ? " जानकारी सुरक्षित है, लेकिन WhatsApp संदेश अभी नहीं भेजा जा सका।" : ""));
       setForm(initialForm);
       onMessage("कमल योजना की प्रारम्भिक जानकारी दर्ज हो गई है।");
     } catch (error) {
