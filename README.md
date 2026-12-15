@@ -27,7 +27,7 @@ The email OTP expires after 10 minutes, allows at most five verification attempt
 Resend currently advertises a free transactional tier with up to 3,000 emails per month and 100 per day. The provider can change its limits. For sending to real customers, verify a sender domain in Resend and set `FROM_EMAIL` to that verified address. The `onboarding@resend.dev` value is intended for testing and may be restricted to verified test recipients. Never commit API keys.
 
 ## Deployment and verification
-The website's existing frontend entry point, `server.js`, `api/index.js` entry point, Vercel rewrites and current UI theme are preserved. This feature branch must pass the frontend production build and functional checks for search, catalogue visibility, mobile navigation, OTP, existing login, contact forms and checkout before it is merged or deployed.
+The website's existing frontend entry point, `server.js`, `backend/app.js` Express entry point with a single `api/index.js` Vercel adapter, Vercel rewrites and current UI theme are preserved. This feature branch must pass the frontend production build and functional checks for search, catalogue visibility, mobile navigation, OTP, existing login, contact forms and checkout before it is merged or deployed.
 
 Build with `npm run build`; the React output is `client/dist`.
 
