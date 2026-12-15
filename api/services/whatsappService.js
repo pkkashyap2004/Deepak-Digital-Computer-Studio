@@ -6,7 +6,8 @@ function isConfigured() {
 
 async function sendTemplateMessage({ to, templateName, language = "en", parameters = [] }) {
   if (!isConfigured()) return { sent: false, skipped: true, reason: "WhatsApp Cloud API is not configured." };
-  const phone = String(to || "").replace(/\D/g, "");
+  const rawPhone = String(to || "").replace(/\D/g, "");
+  const phone = rawPhone.length === 10 ? "91" + rawPhone : rawPhone;
   if (!/^\d{10,15}$/.test(phone)) return { sent: false, skipped: true, reason: "A valid WhatsApp phone number is required." };
   if (!templateName) return { sent: false, skipped: true, reason: "An approved WhatsApp template name is required." };
 
