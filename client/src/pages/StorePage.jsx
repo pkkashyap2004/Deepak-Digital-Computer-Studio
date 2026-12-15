@@ -3,6 +3,7 @@ import { ShoppingCart, Search, Menu, X, ShieldCheck, Truck, CreditCard, MessageC
 import "../styles.css";
 import KamalYojanaPage from "./KamalYojanaPage.jsx";
 import { API_BASE_URL as API, money, readCart } from "../models/storeModel.js";
+import { fetchProducts, fetchPublicStats } from "../controllers/storeController.js";
 
 function App() {
   const [products, setProducts] = useState([]);
@@ -45,9 +46,7 @@ function App() {
     let active = true;
     async function loadProducts() {
       try {
-        const response = await fetch(API + "/products");
-        if (!response.ok) throw new Error("Products API returned " + response.status);
-        const data = await response.json();
+        const data = await fetchProducts();
         const rawList = Array.isArray(data) ? data : (Array.isArray(data.products) ? data.products : []);
         const normalized = rawList.map(item => /domicil(e)? certificate/i.test(String(item.name||"")) ? {...item, name:"Domicile Certificate", price:80, service:false, offers:["Supporting document checklist","Guidance on the Uttar Pradesh application process"]} : item);
         const names = new Set(normalized.map(item=>String(item.name||"").trim().toLowerCase()));
@@ -72,8 +71,8 @@ function App() {
     let active = true;
     async function loadPublicStats() {
       try {
-        const response = await fetch(API + "/public/stats");
-        if (response.ok && active) setSiteStats(await response.json());
+        const data = await fetchPublicStats();
+        if (active) setSiteStats(data);
       } catch (error) { console.warn("Public statistics unavailable:", error); }
     }
     loadPublicStats();
