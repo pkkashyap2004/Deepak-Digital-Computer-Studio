@@ -32,3 +32,7 @@ The website's existing frontend entry point, `server.js`, `api/index.js` entry p
 Build with `npm run build`; the React output is `client/dist`.
 
 Never commit real API keys or database credentials.
+
+
+## WhatsApp Cloud API confirmation
+The backend includes an optional WhatsApp Cloud API template sender for Kamal Yojana candidate intake. It sends only when the applicant explicitly checks the separate WhatsApp-notification consent box. Configure `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION`, `WHATSAPP_KAMAL_TEMPLATE` and `WHATSAPP_TEMPLATE_LANGUAGE` in the backend environment. Create and get Meta approval for a WhatsApp message template named `ddcs_kamal_confirmation` with two body placeholders in this order: applicant name, DDCS reference. Set the language code to the approved template language. The form is a DDCS assistance-intake form, not a government application or approval. Message delivery is best-effort: a WhatsApp provider failure does not discard a successfully saved application. Never commit access tokens.
