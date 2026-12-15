@@ -1,7 +1,10 @@
+const express = require("express");
 const { registerApiController } = require("../controllers/apiController");
 
-function registerRoutes(app) {
-  registerApiController(app);
+function registerRoutes() {
+  const router = express.Router();
+  registerApiController(router);
+  return router;
 }
 
 module.exports = { registerRoutes };
