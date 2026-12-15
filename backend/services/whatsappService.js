@@ -48,7 +48,7 @@ async function sendTemplateMessage({ to, templateName, language = "en", paramete
 
 async function sendAuthenticationOtp({ to, code }) {
   if (!isConfigured()) return { sent: false, skipped: true, reason: "WhatsApp Cloud API is not configured." };
-  const digits = String(to || "").replace(/\\D/g, "");
+  const digits = String(to || "").replace(/\D/g, "");
   const phone = digits.length === 10 ? "91" + digits : digits;
   if (!/^91[6-9][0-9]{9}$/.test(phone)) return { sent: false, skipped: true, reason: "A valid Indian mobile number is required." };
   const templateName = String(process.env.WHATSAPP_OTP_TEMPLATE || "").trim();
