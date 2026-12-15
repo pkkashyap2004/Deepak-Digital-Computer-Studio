@@ -20,8 +20,11 @@ const EmailOtp=mongoose.models.EmailOtp||mongoose.model("EmailOtp",new mongoose.
   attempts:{type:Number,default:0,min:0}
 },{timestamps:true}));
 const WhatsAppOtp=mongoose.models.WhatsAppOtp||mongoose.model("WhatsAppOtp",new mongoose.Schema({
-  phone:{type:String,required:true,unique:true,index:true},
+  phone:{type:String,required:true,unique:true},
   name:{type:String,trim:true,maxlength:100},
+  purpose:{type:String,enum:["login","link"],default:"login"},
+  userId:{type:String,default:null},
+  messageId:{type:String,default:null},
   codeHash:{type:String,required:true},
   codeExpiresAt:{type:Date,required:true},
   expiresAt:{type:Date,required:true,index:{expires:0}},
