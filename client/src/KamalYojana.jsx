@@ -9,7 +9,7 @@ const initialForm = {
   applicantName: "", phone: "", age: "", district: "Lakhimpur Kheri", tehsil: "", village: "",
   voterStatus: "registered", familyApplicant: "no", incomeTax: "no", governmentServiceFamily: "no",
   applicantContractualGovt: "no", electedRepresentative: "no", aadhaarSeededBank: "unknown",
-  businessPlan: "", trainingInterest: "yes", consent: false
+  businessPlan: "", trainingInterest: "yes", consent: false, whatsappOptIn: false
 };
 
 function KamalYojanaPage({ adminToken = "", isAdmin = false, onMessage = () => {} }) {
@@ -197,6 +197,7 @@ function KamalYojanaPage({ adminToken = "", isAdmin = false, onMessage = () => {
           <select value={form.trainingInterest} onChange={e=>update("trainingInterest",e.target.value)}><option value="yes">हाँ</option><option value="no">नहीं / पहले से प्रशिक्षण है</option><option value="discuss">पहले जानकारी चाहती हूँ</option></select>
         </label>
         <label className="kamalConsent"><input type="checkbox" required checked={form.consent} onChange={e=>update("consent",e.target.checked)}/><span>मैं सहमति देती हूँ कि DDCS मेरी दी गई संपर्क एवं प्रारम्भिक पात्रता जानकारी का उपयोग केवल इस योजना के संबंध में मुझसे संपर्क करने के लिए करे। मुझे पता है कि यह सरकारी आवेदन नहीं है। *</span></label>
+        <label className="kamalConsent"><input type="checkbox" checked={form.whatsappOptIn} onChange={e=>update("whatsappOptIn",e.target.checked)}/><span>मैं DDCS से इस आवेदन की पुष्टि और अपडेट WhatsApp पर प्राप्त करने की सहमति देती हूँ। (वैकल्पिक)</span></label>
         <button className="kamalSubmit" type="submit" disabled={busy}>{busy ? "जानकारी जमा हो रही है…" : "DDCS को जानकारी भेजें →"}</button>
         {status && <div className="kamalSubmitStatus" role="status"><CheckCircle2/>{status}{applicationId && <b> संदर्भ: {applicationId}</b>}</div>}
         <p className="kamalPrivacyNote">कृपया यहाँ Aadhaar/EPIC नंबर, OTP, बैंक खाता नंबर, पासवर्ड या दस्तावेज़ अपलोड न करें। जानकारी केवल DDCS सहायता के लिए है; अंतिम सत्यापन सरकार करेगी।</p>
