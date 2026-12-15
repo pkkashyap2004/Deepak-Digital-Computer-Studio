@@ -3,7 +3,7 @@ name: DDCS build verification
 on:
   push:
     branches:
-      - feature/ddcs-search-mobile-otp
+      - feature/mern-mvc-whatsapp
   pull_request:
     branches:
       - main
@@ -23,16 +23,25 @@ jobs:
           node-version: 22
       - name: Install root dependencies
         run: npm install --no-audit --no-fund
-      - name: Build existing frontend
+      - name: Run tests and production build
         run: npm run build
       - name: Check backend JavaScript syntax
         run: |
           node --check server.js
           node --check api/index.js
-          node --check api/controllers/apiController.js
-          node --check api/models/index.js
-          node --check api/routes/apiRoutes.js
-          node --check api/middleware/auth.js
-          node --check api/services/database.js
-          node --check api/services/catalogSeed.js
-          node --check api/services/emailService.js
+          node --check backend/app.js
+          node --check backend/controllers/accountController.js
+          node --check backend/controllers/apiController.js
+          node --check backend/controllers/authController.js
+          node --check backend/controllers/contactController.js
+          node --check backend/controllers/kamalController.js
+          node --check backend/controllers/productController.js
+          node --check backend/controllers/whatsappAuthController.js
+          node --check backend/controllers/whatsappWebhookController.js
+          node --check backend/models/index.js
+          node --check backend/routes/apiRoutes.js
+          node --check backend/middleware/auth.js
+          node --check backend/services/database.js
+          node --check backend/services/catalogSeed.js
+          node --check backend/services/emailService.js
+          node --check backend/services/whatsappService.js
