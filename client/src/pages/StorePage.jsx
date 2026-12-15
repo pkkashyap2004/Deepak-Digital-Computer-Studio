@@ -37,6 +37,7 @@ function App() {
   const [account, setAccount] = useState(() => { try { return JSON.parse(window.localStorage.getItem("ddcs_user") || "null"); } catch { return null; } });
   const [accountToken, setAccountToken] = useState(() => { try { return window.localStorage.getItem("ddcs_token") || ""; } catch { return ""; } });
   const [accountBusy, setAccountBusy] = useState(false);
+  const [phoneLinkForm, setPhoneLinkForm] = useState({phone:"",code:"",step:false});
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [inquiryForm, setInquiryForm] = useState({name:"",phone:"",note:"",whatsappOptIn:false});
   const [inquiryBusy, setInquiryBusy] = useState(false);
@@ -245,6 +246,43 @@ function App() {
     } catch (error) {
       setMessage(error.message || "WhatsApp OTP sign-in failed. Please try again.");
     } finally { setAccountBusy(false); }
+  }
+
+  async function requestPhoneLink(event) {
+    event.preventDefault();
+    setAccountBusy(true);
+    try {
+      const response = await fetch(API + "/auth/whatsapp/link/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json", Authorization: "Bearer " + accountToken },
+        body: JSON.stringify({ phone: phoneLinkForm.phone })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "Could not send WhatsApp verification code.");
+      setPhoneLinkForm(old => ({...old,step:true,code:""}));
+      setMessage(data.message || "Check WhatsApp for your verification code.");
+    } catch (error) { setMessage(error.message || "Could not start phone linking."); }
+    finally { setAccountBusy(false); }
+  }
+  async function verifyPhoneLink(event) {
+    event.preventDefault();
+    setAccountBusy(true);
+    try {
+      const response = await fetch(API + "/auth/whatsapp/link/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json", Authorization: "Bearer " + accountToken },
+        body: JSON.stringify({ phone: phoneLinkForm.phone, code: phoneLinkForm.code })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "WhatsApp number could not be verified.");
+      if (data.user) {
+        setAccount(data.user);
+        try { window.localStorage.setItem("ddcs_user", JSON.stringify(data.user)); } catch {}
+      }
+      setPhoneLinkForm({phone:"",code:"",step:false});
+      setMessage("WhatsApp number linked successfully.");
+    } catch (error) { setMessage(error.message || "Could not verify this WhatsApp number."); }
+    finally { setAccountBusy(false); }
   }
 
   function signOut() {
@@ -468,7 +506,7 @@ function App() {
 
     {accountOpen && <div className="overlay"><div className="modal accountModal" role="dialog" aria-modal="true" aria-label="Customer account">
       <button className="close" onClick={() => setAccountOpen(false)} aria-label="Close account">×</button>
-      {account ? <><h2>Welcome, {account.name}</h2><p>{account.email && !String(account.email).endsWith(".invalid") ? account.email : account.phone || "WhatsApp verified account"}</p><p>Your DDCS account is active.</p><button onClick={signOut}>Sign out</button></> : <>
+      {account ? <><h2>Welcome, {account.name}</h2><p>{account.email || "Customer account"}</p><p>{account.phoneVerified ? "WhatsApp verified: +" + account.phone : "WhatsApp number not linked yet."}</p>{!account.phoneVerified && <form className="accountForm" onSubmit={phoneLinkForm.step ? verifyPhoneLink : requestPhoneLink}><input required type="tel" inputMode="tel" maxLength="18" value={phoneLinkForm.phone} onChange={e => setPhoneLinkForm({...phoneLinkForm,phone:e.target.value})} placeholder="WhatsApp mobile number" aria-label="WhatsApp mobile number" />{phoneLinkForm.step && <input required inputMode="numeric" pattern="[0-9]{6}" minLength="6" maxLength="6" autoComplete="one-time-code" value={phoneLinkForm.code} onChange={e => setPhoneLinkForm({...phoneLinkForm,code:e.target.value.replace(/\D/g,"").slice(0,6)})} placeholder="6-digit verification code" aria-label="WhatsApp verification code" />}<button className="pay" type="submit" disabled={accountBusy}>{accountBusy ? "Please wait…" : phoneLinkForm.step ? "Verify and link number" : "Verify WhatsApp number"}</button></form>}<button onClick={signOut}>Sign out</button></> : <>
         <h2>{authMode === "register" ? "Create account" : authMode === "otp" ? "Sign in with email code" : authMode === "otp-verify" ? "Verify your email" : authMode === "wa-otp" ? "Sign in with WhatsApp" : authMode === "wa-otp-verify" ? "Verify your WhatsApp number" : "Sign in"}</h2>
         {authMode.startsWith("wa-otp") ? <form onSubmit={submitWhatsAppOtp} className="accountForm">
           {authMode === "wa-otp" && <input maxLength="100" value={authForm.name} onChange={e => setAuthForm({...authForm,name:e.target.value})} placeholder="Full name (new accounts)" aria-label="Full name" />}
