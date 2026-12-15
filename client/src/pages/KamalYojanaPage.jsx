@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { ExternalLink, FileText, IndianRupee, QrCode, ShieldCheck, Download, CheckCircle2 } from "lucide-react";
 import "../KamalYojana.css";
+import { submitKamalApplication } from "../controllers/storeController.js";
 
 const API = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
 const OFFICIAL_PORTAL = "https://cmkamal.up.gov.in/";
