@@ -2,18 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ShoppingCart, Search, Menu, X, ShieldCheck, Truck, CreditCard, MessageCircle, Eye, Star, ArrowLeft, FileText, Users } from "lucide-react";
 import "../styles.css";
 import KamalYojanaPage from "./KamalYojanaPage.jsx";
-
-const API = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
-const money = n => "₹" + Number(n || 0).toLocaleString("en-IN");
-
-function readCart() {
-  try {
-    const value = JSON.parse(window.localStorage.getItem("cart") || "[]");
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
-}
+import { API_BASE_URL as API, money, readCart } from "../models/storeModel.js";
 
 function App() {
   const [products, setProducts] = useState([]);
