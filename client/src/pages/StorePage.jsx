@@ -33,7 +33,7 @@ function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [authMode, setAuthMode] = useState("login");
   const [otpCode, setOtpCode] = useState("");
-  const [authForm, setAuthForm] = useState({name:"",email:"",password:""});
+  const [authForm, setAuthForm] = useState({name:"",email:"",password:"",phone:""});
   const [account, setAccount] = useState(() => { try { return JSON.parse(window.localStorage.getItem("ddcs_user") || "null"); } catch { return null; } });
   const [accountToken, setAccountToken] = useState(() => { try { return window.localStorage.getItem("ddcs_token") || ""; } catch { return ""; } });
   const [accountBusy, setAccountBusy] = useState(false);
@@ -210,6 +210,40 @@ function App() {
       setMessage("Signed in with email verification.");
     } catch (error) {
       setMessage(error.message || "Email OTP sign-in failed. Please try again.");
+    } finally { setAccountBusy(false); }
+  }
+
+  async function submitWhatsAppOtp(event) {
+    event.preventDefault();
+    setAccountBusy(true);
+    try {
+      const verify = authMode === "wa-otp-verify";
+      const response = await fetch(API + (verify ? "/auth/whatsapp/verify" : "/auth/whatsapp/request"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ phone: authForm.phone.trim(), name: authForm.name.trim(), code: otpCode.trim() })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "WhatsApp verification failed. Please try again.");
+      if (!verify) {
+        setAuthMode("wa-otp-verify");
+        setOtpCode("");
+        setMessage(data.message || "Check WhatsApp for your six-digit verification code.");
+        return;
+      }
+      if (!data.token || !data.user) throw new Error("The server response was incomplete. Please try again.");
+      try {
+        window.localStorage.setItem("ddcs_token", data.token);
+        window.localStorage.setItem("ddcs_user", JSON.stringify(data.user));
+      } catch (storageError) { console.warn("Session storage unavailable:", storageError); }
+      setAccountToken(data.token);
+      setAccount(data.user);
+      setAccountOpen(false);
+      setOtpCode("");
+      setAuthForm({name:"",email:"",password:"",phone:""});
+      setMessage("Signed in with WhatsApp verification.");
+    } catch (error) {
+      setMessage(error.message || "WhatsApp OTP sign-in failed. Please try again.");
     } finally { setAccountBusy(false); }
   }
 
@@ -434,16 +468,21 @@ function App() {
 
     {accountOpen && <div className="overlay"><div className="modal accountModal" role="dialog" aria-modal="true" aria-label="Customer account">
       <button className="close" onClick={() => setAccountOpen(false)} aria-label="Close account">×</button>
-      {account ? <><h2>Welcome, {account.name}</h2><p>{account.email}</p><p>Your account is ready. Profile and address management will be expanded in the next iteration.</p><button onClick={signOut}>Sign out</button></> : <>
-        <h2>{authMode === "register" ? "Create account" : authMode === "otp" ? "Sign in with email code" : authMode === "otp-verify" ? "Verify your email" : "Sign in"}</h2>
-        <form onSubmit={authMode.startsWith("otp") ? submitOtp : submitAuth} className="accountForm">
+      {account ? <><h2>Welcome, {account.name}</h2><p>{account.email && !String(account.email).endsWith(".invalid") ? account.email : account.phone || "WhatsApp verified account"}</p><p>Your DDCS account is active.</p><button onClick={signOut}>Sign out</button></> : <>
+        <h2>{authMode === "register" ? "Create account" : authMode === "otp" ? "Sign in with email code" : authMode === "otp-verify" ? "Verify your email" : authMode === "wa-otp" ? "Sign in with WhatsApp" : authMode === "wa-otp-verify" ? "Verify your WhatsApp number" : "Sign in"}</h2>
+        {authMode.startsWith("wa-otp") ? <form onSubmit={submitWhatsAppOtp} className="accountForm">
+          {authMode === "wa-otp" && <input maxLength="100" value={authForm.name} onChange={e => setAuthForm({...authForm,name:e.target.value})} placeholder="Full name (new accounts)" aria-label="Full name" />}
+          <input required type="tel" inputMode="tel" autoComplete="tel" maxLength="18" value={authForm.phone} onChange={e => setAuthForm({...authForm,phone:e.target.value})} placeholder="WhatsApp mobile number" aria-label="WhatsApp mobile number" />
+          {authMode === "wa-otp-verify" && <input required inputMode="numeric" pattern="[0-9]{6}" minLength="6" maxLength="6" autoComplete="one-time-code" value={otpCode} onChange={e => setOtpCode(e.target.value.replace(/\D/g, "").slice(0,6))} placeholder="6-digit WhatsApp code" aria-label="Six-digit WhatsApp verification code" />}
+          <button className="pay" type="submit" disabled={accountBusy}>{accountBusy ? "Please wait…" : authMode === "wa-otp" ? "Send WhatsApp code" : "Verify code & sign in"}</button>
+        </form> : <form onSubmit={authMode.startsWith("otp") ? submitOtp : submitAuth} className="accountForm">
           {(authMode === "register" || authMode.startsWith("otp")) && <input required={authMode === "register"} maxLength="100" value={authForm.name} onChange={e => setAuthForm({...authForm,name:e.target.value})} placeholder={authMode.startsWith("otp") ? "Full name (new accounts only)" : "Full name"} aria-label="Full name" /> }
           <input required type="email" autoComplete="email" value={authForm.email} onChange={e => setAuthForm({...authForm,email:e.target.value})} placeholder="Email address" aria-label="Email address" />
           {!authMode.startsWith("otp") && <input required minLength={authMode === "register" ? 8 : 1} maxLength="128" type="password" autoComplete={authMode === "register" ? "new-password" : "current-password"} value={authForm.password} onChange={e => setAuthForm({...authForm,password:e.target.value})} placeholder="Password (at least 8 characters)" aria-label="Password" /> }
           {authMode === "otp-verify" && <input required inputMode="numeric" pattern="[0-9]{6}" minLength="6" maxLength="6" autoComplete="one-time-code" value={otpCode} onChange={e => setOtpCode(e.target.value.replace(/\D/g, "").slice(0,6))} placeholder="6-digit email code" aria-label="Six-digit email verification code" />}
           <button className="pay" type="submit" disabled={accountBusy}>{accountBusy ? "Please wait…" : authMode === "register" ? "Create account" : authMode === "otp" ? "Send email code" : authMode === "otp-verify" ? "Verify code & sign in" : "Sign in"}</button>
-        </form>
-        {authMode.startsWith("otp") ? <p><button type="button" onClick={() => { setAuthMode("otp"); setOtpCode(""); }}>Change email / resend code</button> · <button type="button" onClick={() => setAuthMode("login")}>Use password instead</button></p> : <><p>{authMode === "register" ? "Already registered?" : "New to DDCS?"} <button type="button" onClick={() => setAuthMode(authMode === "register" ? "login" : "register")}>{authMode === "register" ? "Sign in" : "Create account"}</button></p><p><button type="button" className="otpAlternative" onClick={() => { setAuthMode("otp"); setOtpCode(""); }}>Use email OTP instead</button></p></>}
+        </form>}
+        {authMode.startsWith("wa-otp") ? <p><button type="button" onClick={() => { setAuthMode("wa-otp"); setOtpCode(""); }}>Change number / resend code</button> · <button type="button" onClick={() => setAuthMode("login")}>Use password instead</button></p> : authMode.startsWith("otp") ? <p><button type="button" onClick={() => { setAuthMode("otp"); setOtpCode(""); }}>Change email / resend code</button> · <button type="button" onClick={() => setAuthMode("login")}>Use password instead</button></p> : <><p>{authMode === "register" ? "Already registered?" : "New to DDCS?"} <button type="button" onClick={() => setAuthMode(authMode === "register" ? "login" : "register")}>{authMode === "register" ? "Sign in" : "Create account"}</button></p><p><button type="button" className="otpAlternative" onClick={() => { setAuthMode("otp"); setOtpCode(""); }}>Use email OTP instead</button> · <button type="button" className="otpAlternative" onClick={() => { setAuthMode("wa-otp"); setOtpCode(""); }}>Use WhatsApp OTP</button></p></>}
       </>}
     </div></div>}
 
