@@ -7,6 +7,7 @@ const { seedDb } = require("../services/catalogSeed");
 const { sendEmail, escapeHtml } = require("../services/emailService");
 const { Product, User, Order, Coupon, Inquiry, EmailOtp, SiteMetric, KamalApplication } = require("../models");
 const { token, auth, admin } = require("../middleware/auth");
+const { sendKamalConfirmation } = require("../services/whatsappService");
 
 function registerApiController(app) {
 app.get("/api/health",async(_,res)=>{try{await db();res.json({status:"ok",service:"Deepak Digital Commerce API",database:"connected"})}catch(e){res.status(500).json({status:"error",message:e.message})}});
@@ -121,8 +122,10 @@ app.post("/api/kamal/applications",async(req,res)=>{
     for(const [key,values] of Object.entries(allowed))if(!values.includes(String(b[key])))return res.status(400).json({message:"फॉर्म में अमान्य विकल्प मिला है।"});
     await db();
     const reference="DDCS-KAMAL-"+Date.now().toString(36).toUpperCase()+"-"+crypto.randomBytes(2).toString("hex").toUpperCase();
-    await KamalApplication.create({reference,applicantName:name,phone,age,district:String(b.district).trim().slice(0,80),tehsil:String(b.tehsil).trim().slice(0,80),village:String(b.village).trim().slice(0,100),voterStatus:b.voterStatus,familyApplicant:b.familyApplicant,incomeTax:b.incomeTax,governmentServiceFamily:b.governmentServiceFamily,applicantContractualGovt:b.applicantContractualGovt,electedRepresentative:b.electedRepresentative,aadhaarSeededBank:b.aadhaarSeededBank,businessPlan:String(b.businessPlan).trim().slice(0,800),trainingInterest:b.trainingInterest});
-    return res.status(201).json({success:true,reference,message:"आपकी प्रारम्भिक जानकारी दर्ज हो गई है। यह सरकारी आवेदन नहीं है।"});
+    await KamalApplication.create({reference,applicantName:name,phone,age,district:String(b.district).trim().slice(0,80),tehsil:String(b.tehsil).trim().slice(0,80),village:String(b.village).trim().slice(0,100),voterStatus:b.voterStatus,familyApplicant:b.familyApplicant,incomeTax:b.incomeTax,governmentServiceFamily:b.governmentServiceFamily,applicantContractualGovt:b.applicantContractualGovt,electedRepresentative:b.electedRepresentative,aadhaarSeededBank:b.aadhaarSeededBank,businessPlan:String(b.businessPlan).trim().slice(0,800),trainingInterest:b.trainingInterest,whatsappOptIn:b.whatsappOptIn===true});
+    let whatsapp={sent:false,skipped:true,reason:"Applicant did not opt in to WhatsApp notifications."};
+    if(b.whatsappOptIn===true){try{whatsapp=await sendKamalConfirmation({phone,name,reference});}catch(notificationError){console.error("Kamal WhatsApp notification failed:",notificationError.message);whatsapp={sent:false,skipped:false,reason:"Application saved; WhatsApp notification could not be sent."};}}
+    return res.status(201).json({success:true,reference,whatsapp,message:"आपकी प्रारम्भिक जानकारी दर्ज हो गई है। यह सरकारी आवेदन नहीं है।"});
   }catch(e){console.error("CM KAMAL intake failed:",e.message);return res.status(500).json({message:"जानकारी सुरक्षित नहीं हो पाई। कृपया बाद में प्रयास करें।"});}
 });
 app.get("/api/admin/kamal-applications.csv",auth,admin,async(req,res)=>{
