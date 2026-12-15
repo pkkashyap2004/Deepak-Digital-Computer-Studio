@@ -19,11 +19,11 @@ This branch is the staged MERN/MVC modernization of the existing DDCS site. It p
 ## Backend structure
 - `server.js`: Express server process entry point.
 - `api/index.js`: Express app and security middleware.
-- `api/routes/apiRoutes.js`: Express router composition and feature route registration.
-- `api/controllers/apiController.js`: request handlers and validation.
-- `api/models/index.js`: Mongoose schemas and models.
-- `api/middleware/auth.js`: JWT and admin authorization.
-- `api/services/`: database connection, catalogue seeding, email and WhatsApp integrations.
+- `backend/routes/apiRoutes.js`: Express router composition and feature route registration.
+- `backend/controllers/apiController.js`: request handlers and validation.
+- `backend/models/index.js`: Mongoose schemas and models.
+- `backend/middleware/auth.js`: JWT and admin authorization.
+- `backend/services/`: database connection, catalogue seeding, email and WhatsApp integrations.
 
 ## Candidate WhatsApp workflow
 1. Candidate submits the DDCS intake form and separately opts in to WhatsApp updates.
