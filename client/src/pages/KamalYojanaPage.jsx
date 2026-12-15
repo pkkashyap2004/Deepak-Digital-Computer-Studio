@@ -27,13 +27,7 @@ function KamalYojanaPage({ adminToken = "", isAdmin = false, onMessage = () => {
     event.preventDefault();
     setBusy(true); setStatus(""); setApplicationId("");
     try {
-      const response = await fetch(API + "/kamal/applications", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(form)
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || "फॉर्म जमा नहीं हो पाया। कृपया दोबारा प्रयास करें।");
+      const data = await submitKamalApplication(form);
       setApplicationId(data.reference || "");
       setStatus("आपकी प्रारम्भिक जानकारी DDCS में सुरक्षित दर्ज हो गई है। यह सरकारी आवेदन या पात्रता स्वीकृति नहीं है।");
       setForm(initialForm);
