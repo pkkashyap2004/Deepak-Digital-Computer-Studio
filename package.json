@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "build": "npm --prefix client install && npm --prefix client run build && node -e \"require('./api/index.js'); console.log('API module smoke test passed')\"",
+    "build": "npm audit --json > /tmp/ddcs-audit.json || true; node -e \"const a=require('/tmp/ddcs-audit.json'); console.log('DDCS_AUDIT', JSON.stringify(Object.fromEntries(Object.entries(a.vulnerabilities||{}).map(([k,v])=>[k,{severity:v.severity,via:v.via,fixAvailable:v.fixAvailable}]))))\"; npm --prefix client install && npm --prefix client run build && node -e \"require('./api/index.js'); console.log('API module smoke test passed')\"",
     "start": "node server.js",
     "dev": "concurrently \"node server.js\" \"npm --prefix client run dev\""
   },
