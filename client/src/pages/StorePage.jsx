@@ -37,9 +37,9 @@ function App() {
   const [accountToken, setAccountToken] = useState(() => { try { return window.localStorage.getItem("ddcs_token") || ""; } catch { return ""; } });
   const [accountBusy, setAccountBusy] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [inquiryForm, setInquiryForm] = useState({name:"",phone:"",note:""});
+  const [inquiryForm, setInquiryForm] = useState({name:"",phone:"",note:"",whatsappOptIn:false});
   const [inquiryBusy, setInquiryBusy] = useState(false);
-  const [contactForm, setContactForm] = useState({name:"",phone:"",email:"",service:"",message:""});
+  const [contactForm, setContactForm] = useState({name:"",phone:"",email:"",service:"",message:"",whatsappOptIn:false});
   const [contactBusy, setContactBusy] = useState(false);
 
   useEffect(() => {
@@ -283,7 +283,7 @@ function App() {
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.message||"Could not submit enquiry.");
       setSelectedProduct(current=>current?{...current,inquiries:data.inquiries}:current);
-      setInquiryForm({name:"",phone:"",note:""});
+      setInquiryForm({name:"",phone:"",note:"",whatsappOptIn:false});
       setMessage(data.message||"Enquiry received.");
     } catch(error){setMessage(error.message||"Could not submit enquiry.");}
     finally{setInquiryBusy(false);}
@@ -296,7 +296,7 @@ function App() {
       const response=await fetch(API+"/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(contactForm)});
       const data=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(data.message||"Could not send your message.");
-      setContactForm({name:"",phone:"",email:"",service:"",message:""});
+      setContactForm({name:"",phone:"",email:"",service:"",message:"",whatsappOptIn:false});
       setMessage(data.message||"Thank you! Your enquiry has been received.");
     } catch(error) { setMessage(error.message||"Could not send your message. Please call us."); }
     finally { setContactBusy(false); }
@@ -382,7 +382,7 @@ function App() {
         </div>
       </div>
       <section className="detailBelow"><div><h2>Service details and information</h2><p>{selectedProduct.description||"Our team can help you understand the process and prepare the information needed before submitting a request."}</p><h3>How it works</h3><ol><li>Review the service information and document checklist.</li><li>Submit the enquiry form with your contact details.</li><li>Our team contacts you to confirm charges and next steps.</li></ol><h3>Before you apply</h3><p>Requirements and official approval timelines can vary. Confirm current requirements with the relevant government portal or authorised service centre. An enquiry does not guarantee issuance of a government certificate.</p></div>
-      <form id="service-enquiry" className="enquiryCard" onSubmit={submitInquiry}><h2>Request this service</h2><p>Leave your details for a follow-up.</p><label>Your name<input required minLength="2" maxLength="100" value={inquiryForm.name} onChange={e=>setInquiryForm({...inquiryForm,name:e.target.value})} placeholder="Full name"/></label><label>Mobile / contact number<input required maxLength="25" inputMode="tel" value={inquiryForm.phone} onChange={e=>setInquiryForm({...inquiryForm,phone:e.target.value})} placeholder="Contact number"/></label><label>What do you need?<textarea maxLength="1000" value={inquiryForm.note} onChange={e=>setInquiryForm({...inquiryForm,note:e.target.value})} placeholder="Optional questions"/></label><button className="pay" disabled={inquiryBusy}>{inquiryBusy?"Submitting…":"Submit enquiry"}</button></form></section>
+      <form id="service-enquiry" className="enquiryCard" onSubmit={submitInquiry}><h2>Request this service</h2><p>Leave your details for a follow-up.</p><label>Your name<input required minLength="2" maxLength="100" value={inquiryForm.name} onChange={e=>setInquiryForm({...inquiryForm,name:e.target.value})} placeholder="Full name"/></label><label>Mobile / contact number<input required maxLength="25" inputMode="tel" value={inquiryForm.phone} onChange={e=>setInquiryForm({...inquiryForm,phone:e.target.value})} placeholder="Contact number"/></label><label>What do you need?<textarea maxLength="1000" value={inquiryForm.note} onChange={e=>setInquiryForm({...inquiryForm,note:e.target.value})} placeholder="Optional questions"/></label><label className="whatsappConsent"><input type="checkbox" checked={inquiryForm.whatsappOptIn} onChange={e=>setInquiryForm({...inquiryForm,whatsappOptIn:e.target.checked})}/> I agree to receive this enquiry confirmation and updates on WhatsApp (optional).</label><button className="pay" disabled={inquiryBusy}>{inquiryBusy?"Submitting…":"Submit enquiry"}</button></form></section>
     </main> : showCatalog ? <main id="products">
       <div className="sectionHead catalogHeading"><div><p className="eyebrow">SHOP & DIGITAL SERVICES</p><h2>Products and online services</h2><p>Search by name, keyword, category, description or offer.</p></div><span>{filteredProducts.length} results</span></div>
       <div className="catalogControls">
