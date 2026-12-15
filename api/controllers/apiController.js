@@ -2,6 +2,7 @@ const Razorpay = require("razorpay");
 const { Resend } = require("resend");
 const { db } = require("../services/database");
 const { seedDb } = require("../services/catalogSeed");
+const { sendEmail } = require("../services/emailService");
 const { Product, User, Order, Coupon, Inquiry, EmailOtp, SiteMetric, KamalApplication } = require("../models");
 const { auth, admin } = require("../middleware/auth");
 
