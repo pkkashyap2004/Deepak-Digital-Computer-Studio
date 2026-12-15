@@ -41,4 +41,4 @@ Create/approve an AUTHENTICATION template with BODY, FOOTER expiry, and a COPY_C
 
 ## Important limitation
 
-Rate limits are enforced per phone in MongoDB. Add edge/IP-level rate limiting at the hosting layer before broad public release to reduce distributed abuse. This implementation deliberately does not claim Meta delivery until a signed status callback is received.
+Rate limits are enforced per phone in MongoDB. Add edge/IP-level rate limiting at the hosting layer before broad public release to reduce distributed abuse. The existing SPA continues to store its seven-day bearer JWT in localStorage for compatibility; migrate to Secure, HttpOnly, SameSite cookies (with CSRF protection and a revocation strategy) as a separate session-hardening task. This implementation deliberately does not claim Meta delivery until a signed status callback is received.
