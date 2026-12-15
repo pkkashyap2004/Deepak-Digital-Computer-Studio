@@ -11,6 +11,8 @@ const EmailOtp=mongoose.models.EmailOtp||mongoose.model("EmailOtp",new mongoose.
   purpose:{type:String,enum:["login","link"],default:"login"},
   userId:{type:String,default:null},
   messageId:{type:String,default:null},
+  messageStatus:{type:String,default:null},
+  messageStatusAt:{type:Date,default:null},
   codeHash:{type:String,required:true},
   codeExpiresAt:{type:Date,required:true},
   expiresAt:{type:Date,required:true,index:{expires:0}},
