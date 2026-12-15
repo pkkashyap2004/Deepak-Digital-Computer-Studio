@@ -27,6 +27,8 @@ const WhatsAppOtp=mongoose.models.WhatsAppOtp||mongoose.model("WhatsAppOtp",new 
   purpose:{type:String,enum:["login","link"],default:"login"},
   userId:{type:String,default:null},
   messageId:{type:String,default:null},
+  messageStatus:{type:String,default:null},
+  messageStatusAt:{type:Date,default:null},
   codeHash:{type:String,required:true},
   codeExpiresAt:{type:Date,required:true},
   expiresAt:{type:Date,required:true,index:{expires:0}},
