@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 const { db } = require("../services/database");
-const { WhatsAppMessageStatus } = require("../models");
+const { WhatsAppMessageStatus, WhatsAppOtp } = require("../models");
 
 function verifySignature(rawBody, signature, appSecret) {
   if (!Buffer.isBuffer(rawBody) || !signature || !appSecret || !/^sha256=[a-f0-9]{64}$/i.test(signature)) return false;
@@ -31,11 +31,13 @@ function registerWhatsAppWebhookController(router) {
             if (!status.id || !status.status) continue;
             const timestamp = Number(status.timestamp || 0);
             const eventKey = [status.id, status.status, timestamp, status.recipient_id || ""].join(":");
+            const eventDate = timestamp ? new Date(timestamp * 1000) : new Date();
+            writes.push(WhatsAppOtp.updateOne({ messageId: String(status.id) }, { $set: { messageStatus: String(status.status), messageStatusAt: eventDate } }));
             writes.push(WhatsAppMessageStatus.updateOne(
               { eventKey },
               { $setOnInsert: {
                 eventKey, messageId: String(status.id), recipientId: String(status.recipient_id || ""),
-                status: String(status.status), timestamp: timestamp ? new Date(timestamp * 1000) : new Date(),
+                status: String(status.status), timestamp: eventDate,
                 errors: Array.isArray(status.errors) ? status.errors.map(e => ({ code: e.code, title: e.title, message: e.message })) : []
               } },
               { upsert: true }
