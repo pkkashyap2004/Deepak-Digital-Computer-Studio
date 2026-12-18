@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "test": "node --test backend/tests/*.test.js",
+    "test": "node --test backend/tests/*.test.js && npm --prefix client test",
     "build": "npm audit --audit-level=critical && npm test && npm --prefix client install && npm --prefix client run build && node -e \"require('./api/index.js'); console.log('API module smoke test passed')\"",
     "start": "node server.js",
     "dev": "concurrently \"node server.js\" \"npm --prefix client run dev\"",

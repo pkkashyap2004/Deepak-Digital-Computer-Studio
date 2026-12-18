@@ -3,12 +3,17 @@ import { ShoppingCart, Search, Menu, X, ShieldCheck, Truck, CreditCard, MessageC
 import "../styles.css";
 import KamalYojanaPage from "./KamalYojanaPage.jsx";
 import { API_BASE_URL as API, money, readCart } from "../models/storeModel.js";
+import {
+  canCheckoutWithLiveInventory,
+  mergeProductsWithStarterCatalog,
+  starterProducts
+} from "../models/catalogModel.js";
 import { fetchProducts, fetchPublicStats } from "../controllers/storeController.js";
 import WhatsAppConsent from "../components/WhatsAppConsent.jsx";
 
 function App() {
   const [products, setProducts] = useState([]);
-  const starterProducts = [["Income Certificate Assistance","Government Services","Guidance on the Uttar Pradesh income certificate application process and supporting documents.",60,"Supporting document checklist"],["Caste Certificate Assistance","Government Services","Guidance on the Uttar Pradesh caste certificate application process and official application channel.",60,"Supporting document checklist"],["Domicile Certificate","Government Services","Guidance on the Uttar Pradesh domicile certificate application process and supporting documents.",80,"Supporting document checklist"],["PAN Card Application Assistance","Identity Services","Help understanding PAN application steps and required documents.",100,"Document checklist"],["Voter ID Assistance","Identity Services","Guidance for voter registration and correction requests through official channels.",80,"Application guidance"],["Ayushman Card Assistance","Government Services","Guidance on eligibility checks and official Ayushman card application steps.",50,"Eligibility guidance"],["Ration Card Assistance","Government Services","Support with understanding ration card application and correction steps.",100,"Document checklist"],["Birth Certificate Guidance","Government Services","Information about the appropriate local authority and supporting records.",100,"Application guidance"],["Income Certificate Renewal Help","Government Services","Guidance for renewal and checking the appropriate application channel.",50,"Renewal checklist"],["Scholarship Form Assistance","Student Services","Help understanding scholarship forms, eligibility details and required documents.",100,"Form checklist"],["Job Application Assistance","Career Services","Support with online job application forms and document preparation.",100,"Application support"],["Exam Form Assistance","Student Services","Guidance for online examination forms and common document requirements.",80,"Form checklist"],["Online Form Filling","Digital Services","Assistance with online forms and accurate document entry.",50,"Form filling support"],["Printing & Scanning Service","Computer Services","Document printing, scanning and digital file preparation.",10,"Print and scan service"],["Resume & Typing Service","Computer Services","Typing and resume formatting support for study and job applications.",100,"Formatting support"]].map((p,i)=>({ _id:"ddcs-starter-"+(i+1), slug:"ddcs-starter-"+(i+1), name:p[0], category:p[1], description:p[2], price:p[3], views:0, inquiries:0, reviewCount:0, rating:0, offers:[p[4]], service:false, starterCatalog:true }));
+  const [catalogReady, setCatalogReady] = useState(false);
   const [cart, setCart] = useState(readCart);
   const [q, setQ] = useState("");
   const [showCatalog, setShowCatalog] = useState(false);
@@ -51,17 +56,18 @@ function App() {
         const data = await fetchProducts();
         const rawList = Array.isArray(data) ? data : (Array.isArray(data.products) ? data.products : []);
         const normalized = rawList.map(item => /domicil(e)? certificate/i.test(String(item.name||"")) ? {...item, name:"Domicile Certificate", price:80, service:false, offers:["Supporting document checklist","Guidance on the Uttar Pradesh application process"]} : item);
-        const names = new Set(normalized.map(item=>String(item.name||"").trim().toLowerCase()));
-        const list = [...normalized, ...starterProducts.filter(item=>!names.has(item.name.toLowerCase()))];
+        const list = mergeProductsWithStarterCatalog(normalized);
         if (active) {
           setProducts(list);
           setProductsError(false);
+          setCatalogReady(true);
         }
       } catch (error) {
         console.error("Could not load products:", error);
         if (active) {
-          setProducts([]);
+          setProducts(starterProducts);
           setProductsError(true);
+          setCatalogReady(true);
         }
       }
     }
@@ -98,16 +104,23 @@ function App() {
     }
   }, [cart]);
 
-  const add = p => setCart(current => {
-    const existing = current.find(i => i._id === p._id);
-    return existing
-      ? current.map(i => i._id === p._id ? { ...i, qty: (Number(i.qty) || 0) + 1 } : i)
-      : [...current, { ...p, qty: 1 }];
-  });
+  const add = p => {
+    if (!catalogReady || productsError || p.starterCatalog) {
+      setMessage("Checkout requires a product in live inventory.");
+      return;
+    }
+    setCart(current => {
+      const existing = current.find(i => i._id === p._id);
+      return existing
+        ? current.map(i => i._id === p._id ? { ...i, qty: (Number(i.qty) || 0) + 1 } : i)
+        : [...current, { ...p, qty: 1 }];
+    });
+  };
 
+  const liveCartAvailable = canCheckoutWithLiveInventory(cart, products, catalogReady);
 
   useEffect(() => {
-    if (!checkout) return;
+    if (!checkout || !liveCartAvailable) return;
     const containerId = "paypal-container-YMS9RP3FG6E78";
     let cancelled = false;
     const renderHostedButton = () => {
@@ -150,7 +163,7 @@ function App() {
       script.addEventListener("error", showLoadError, { once: true });
     }
     return () => { cancelled = true; };
-  }, [checkout]);
+  }, [checkout, liveCartAvailable]);
 
   async function submitAuth(event) {
     event.preventDefault();
@@ -444,14 +457,14 @@ function App() {
     {showKamal ? <KamalYojanaPage isAdmin={account?.role === "admin"} adminToken={accountToken} onMessage={setMessage} /> : selectedProduct ? <main className="serviceDetail" id="service-detail">
       <button className="backToProducts" onClick={()=>{setSelectedProduct(null);window.history.replaceState(null,"",window.location.pathname);}}><ArrowLeft size={18}/> Back to services</button>
       <div className="detailLayout">
-        <div className="detailImageWrap"><img className="detailImage" src={selectedProduct.image||""} alt={selectedProduct.name} onError={e=>{e.currentTarget.style.visibility="hidden";}}/><span className="detailCategory">{selectedProduct.category||"Digital Service"}</span></div>
+        <div className="detailImageWrap"><img className="detailImage" src={selectedProduct.image||undefined} alt={selectedProduct.name} onError={e=>{e.currentTarget.style.visibility="hidden";}}/><span className="detailCategory">{selectedProduct.category||"Digital Service"}</span></div>
         <div className="detailInfo"><span className="eyebrow">DEEPAK DIGITAL COMPUTER STUDIO</span><h1>{selectedProduct.name}</h1>
           <div className="ratingLine"><span className="stars">{Number(selectedProduct.reviewCount)>0 ? "★★★★★" : "Not yet rated"}</span>{Number(selectedProduct.reviewCount)>0 && <><b>{Number(selectedProduct.rating||0).toFixed(1)}/5</b><span>({Number(selectedProduct.reviewCount)} reviews)</span></>}</div>
           <div className="detailPrice">{selectedProduct.service ? <span className="servicePrice">Contact for service charges</span> : money(selectedProduct.price)} {Number(selectedProduct.discountPercent)>0&&<><span className="oldPrice">{money(Number(selectedProduct.price)/(1-Number(selectedProduct.discountPercent)/100))}</span><span className="discountBadge">{selectedProduct.discountPercent}% OFF</span></>}</div>
           <p className="detailDescription">{selectedProduct.description||"Professional assistance from Deepak Digital Computer Studio. Contact our team to confirm eligibility, required documents, service charges and expected timelines."}</p>
           <div className="detailStats"><span><Eye size={17}/> {Number(selectedProduct.views||0).toLocaleString("en-IN")} views</span><span><Users size={17}/> {Number(selectedProduct.inquiries||0).toLocaleString("en-IN")} enquiries</span></div>
           <div className="offerPanel"><b>Available offers</b>{(selectedProduct.offers?.length?selectedProduct.offers:["Get assistance with application steps and document checklist","Contact our service desk to confirm current service charges","Support with next steps and application guidance"]).map((offer,i)=><p key={i}>✓ {offer}</p>)}</div>
-          <div className="detailActions"><button onClick={()=>{add(selectedProduct);setCheckout(true);setMessage("Selected "+selectedProduct.name+". Complete payment using the PayPal button in checkout.")}}><CreditCard size={18}/> Buy with PayPal</button><button className="secondaryAction" onClick={()=>document.getElementById("service-enquiry")?.scrollIntoView({behavior:"smooth",block:"center"})}><FileText size={18}/> Online form / Enquiry</button></div>
+          <div className="detailActions"><button disabled={!catalogReady || productsError || selectedProduct.starterCatalog} onClick={()=>{add(selectedProduct);setCheckout(true);setMessage("Selected "+selectedProduct.name+". Complete payment using the PayPal button in checkout.")}}><CreditCard size={18}/> Buy with PayPal</button><button className="secondaryAction" onClick={()=>document.getElementById("service-enquiry")?.scrollIntoView({behavior:"smooth",block:"center"})}><FileText size={18}/> Online form / Enquiry</button></div>
         </div>
       </div>
       <section className="detailBelow"><div><h2>Service details and information</h2><p>{selectedProduct.description||"Our team can help you understand the process and prepare the information needed before submitting a request."}</p><h3>How it works</h3><ol><li>Review the service information and document checklist.</li><li>Submit the enquiry form with your contact details.</li><li>Our team contacts you to confirm charges and next steps.</li></ol><h3>Before you apply</h3><p>Requirements and official approval timelines can vary. Confirm current requirements with the relevant government portal or authorised service centre. An enquiry does not guarantee issuance of a government certificate.</p></div>
@@ -463,19 +476,19 @@ function App() {
         <label>Sort by <select value={sortBy} onChange={e=>setSortBy(e.target.value)}><option value="featured">Featured</option><option value="popular">Most viewed</option><option value="rating">Top rating</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
         <button type="button" className="catalogReset" onClick={()=>{setQ("");setCategoryFilter("all");setSortBy("featured");}}>Clear filters</button>
       </div>
-      {productsError&&<p role="status">We couldn’t load the catalogue right now. Please try again shortly.</p>}
+      {productsError&&<p role="status">Live inventory is unavailable. Showing starter products for browsing; checkout is disabled until the catalogue reconnects.</p>}
       {!productsError&&products.length===0&&<p>Products and services will appear here when the catalog is available.</p>}
-      <section className="homeFeatured" id="home-products"><div className="sectionHead"><div><p className="eyebrow">QUICK PICKS</p><h2>Featured services</h2><p>Popular services at a glance. Explore all products below.</p></div><a className="slideCta" href="#products">View all products →</a></div><div className="grid homeProductGrid">{filteredProducts.slice(0,4).map(p=><article className="card serviceCard" key={"featured-"+(p._id||p.name)}><div className="featuredIcon">✦</div><small>{p.category||"Digital Service"}</small><h3>{p.name||"Product"}</h3><p className="desc">{p.description||"Learn about this service, required documents and how to apply."}</p><div className="cardPrice">{p.service?<span className="servicePrice">Contact for charges</span>:money(p.price)}</div><div className="cardActions"><button onClick={()=>openProduct(p)}>View details</button><button className="secondaryAction" onClick={()=>{window.open("https://forms.gle/RVsTMhm8KeYZneLN9","_blank","noopener,noreferrer")}}>Apply online</button></div></article>)}</div></section><div className="grid">{filteredProducts.map(p=>{
+      <section className="homeFeatured" id="home-products"><div className="sectionHead"><div><p className="eyebrow">QUICK PICKS</p><h2>Featured products and services</h2><p>Popular picks at a glance. Explore the full catalogue below.</p></div><a className="slideCta" href="#products">View all products →</a></div><div className="grid homeProductGrid">{filteredProducts.slice(0,4).map(p=><article className="card serviceCard" key={"featured-"+(p._id||p.name)}><div className="featuredIcon">✦</div><small>{p.category||"Digital Service"}</small><h3>{p.name||"Product"}</h3><p className="desc">{p.description||"Learn about this service, required documents and how to apply."}</p><div className="cardPrice">{p.service?<span className="servicePrice">Contact for charges</span>:money(p.price)}</div><div className="cardActions"><button onClick={()=>openProduct(p)}>View details</button><button className="secondaryAction" onClick={()=>{window.open("https://forms.gle/RVsTMhm8KeYZneLN9","_blank","noopener,noreferrer")}}>Apply online</button></div></article>)}</div></section><div className="grid">{filteredProducts.map(p=>{
         const discount=Number(p.discountPercent)||(Number(p.compareAt)>Number(p.price)&&Number(p.compareAt)>0?Math.round((1-Number(p.price)/Number(p.compareAt))*100):0);
         const oldPrice=Number(p.compareAt)>Number(p.price)?Number(p.compareAt):(discount>0?Number(p.price)/(1-discount/100):0);
         return <article className="card serviceCard" key={p._id||p.name}>
-          <button className="productImageButton" onClick={()=>openProduct(p)} aria-label={"View "+p.name}><img src={p.image||""} alt={p.name||"Service"} loading="lazy" onError={e=>{e.currentTarget.style.visibility="hidden";}}/><span className="imageLabel">View details ↗</span>{discount>0&&<span className="cardDiscount">{discount}% OFF</span>}</button>
+          <button className="productImageButton" onClick={()=>openProduct(p)} aria-label={"View "+p.name}><img src={p.image||undefined} alt={p.name||"Service"} loading="lazy" onError={e=>{e.currentTarget.style.visibility="hidden";}}/><span className="imageLabel">View details ↗</span>{discount>0&&<span className="cardDiscount">{discount}% OFF</span>}</button>
           <small>{/domicil(e)? certificate/i.test(String(p.name||"")) ? "Government Services" : (p.category||"Digital Service")}</small><h3>{p.name||"Product"}</h3><p className="desc">{/domicil(e)? certificate/i.test(String(p.name||"")) ? "Guidance on the Uttar Pradesh domicile certificate application process, common supporting documents and the appropriate official application channel." : (p.description||"Learn about this service, required documents and how to apply.")}</p>
           <div className="ratingLine"><span className={"stars "+(Number(p.reviewCount)>0?"starsRated":"starsInvite")} aria-label={Number(p.reviewCount)>0 ? "Customer rating" : "No customer rating yet"}>{Number(p.reviewCount)>0 ? "★★★★★" : "☆☆☆☆☆"}</span>{Number(p.reviewCount)===0&&<span className="ratingInvite">Be the first to review</span>}{Number(p.reviewCount)>0 && <><b>{Number(p.rating||0).toFixed(1)}</b><span>({Number(p.reviewCount)} reviews)</span></>}</div>
           <div className="cardPrice">{p.service ? <span className="servicePrice">Contact for charges</span> : money(p.price)} {oldPrice>Number(p.price)&&<span className="oldPrice">{money(oldPrice)}</span>}</div>
           <div className="cardStats"><span><Eye size={15}/> {Number(p.views||0).toLocaleString("en-IN")} views</span><span><Users size={15}/> {Number(p.inquiries||0).toLocaleString("en-IN")} enquiries</span></div>
           <div className="offerMini"><b>Offers · {(/domicil(e)? certificate/i.test(String(p.name||"")) ? 2 : (p.offers?.length||1))}</b><span>{p.offers?.[0]||"Ask us about current offers and service charges."}</span>{/domicil(e)? certificate/i.test(String(p.name||""))&&<span>✓ Uttar Pradesh application guidance</span>}</div>
-          <div className="cardActions"><button onClick={()=>{add(p);setCheckout(true);setMessage("Selected "+p.name+". Complete payment using the PayPal button in checkout.")}}><CreditCard size={16}/> Buy with PayPal</button><button className="secondaryAction" onClick={()=>{window.open("https://forms.gle/RVsTMhm8KeYZneLN9","_blank","noopener,noreferrer")}}>Apply/Request</button></div>
+          <div className="cardActions"><button disabled={!catalogReady || productsError || p.starterCatalog} onClick={()=>{add(p);setCheckout(true);setMessage("Selected "+p.name+". Complete payment using the PayPal button in checkout.")}}><CreditCard size={16}/> Buy with PayPal</button><button className="secondaryAction" onClick={()=>{window.open("https://forms.gle/RVsTMhm8KeYZneLN9","_blank","noopener,noreferrer")}}>Apply/Request</button></div>
         </article>;
       })}</div>
     </main> : null}
@@ -527,7 +540,7 @@ function App() {
     {message && <div className="toast" role="status">{message}<button onClick={() => setMessage("")} aria-label="Dismiss message">×</button></div>}
     {checkout && <div className="overlay"><div className="modal" role="dialog" aria-modal="true" aria-label="Your cart">
       <button className="close" onClick={() => setCheckout(false)} aria-label="Close cart">×</button><h2>Your cart</h2>
-      {cart.length === 0 ? <p>Your cart is empty.</p> : <>{cart.map((i, index) => <div className="line" key={i._id || index}><span>{i.name} × {i.qty}</span><b>{money((Number(i.price) || 0) * (Number(i.qty) || 0))}</b></div>)}<hr /><div className="line"><b>Total</b><b>{money(total)}</b></div><div className="paypalCheckout"><h3>PayPal checkout</h3><p>Continue through the official PayPal checkout button below.</p><div id="paypal-container-YMS9RP3FG6E78"></div><small>Important: this PayPal Hosted Button charges the amount configured in your PayPal account (USD). It does not automatically use the INR cart total shown above. Confirm the configured amount before accepting live payments.</small></div></>}
+      {cart.length === 0 ? <p>Your cart is empty.</p> : <>{cart.map((i, index) => <div className="line" key={i._id || index}><span>{i.name} × {i.qty}</span><b>{money((Number(i.price) || 0) * (Number(i.qty) || 0))}</b></div>)}<hr /><div className="line"><b>Total</b><b>{money(total)}</b></div>{!liveCartAvailable ? <p role="status">{!catalogReady ? "Checking live inventory; checkout will unlock once it is confirmed." : productsError ? "Checkout is unavailable until live inventory is restored." : "Checkout requires all cart items to be available in live inventory."}</p> : <div className="paypalCheckout"><h3>PayPal checkout</h3><p>Continue through the official PayPal checkout button below.</p><div id="paypal-container-YMS9RP3FG6E78"></div><small>Important: this PayPal Hosted Button charges the amount configured in your PayPal account (USD). It does not automatically use the INR cart total shown above. Confirm the configured amount before accepting live payments.</small></div>}</>}
     </div></div>}
   </>;
 }

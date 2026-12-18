@@ -13,6 +13,9 @@ A production-oriented e-commerce foundation for Deepak Digital Computer Studio u
 - Vercel-ready React + Express deployment
 - Backend MVC-style separation into models, controllers, routes, middleware and services
 
+## Local development
+Install the root and client dependencies with `npm install` and `npm --prefix client install`. Create a root `.env` with `MONGODB_URI`, `JWT_SECRET` and `OTP_SECRET`, and make sure MongoDB is reachable. Start the API and frontend together with `npm run dev`; the Vite development server proxies `/api` requests to the Express API on port 5000. The storefront shows starter products if the live catalogue is unavailable, but checkout requires live inventory.
+
 ## Email OTP setup
 Configure these environment variables in the deployment environment:
 - `MONGODB_URI`: MongoDB Atlas connection string
